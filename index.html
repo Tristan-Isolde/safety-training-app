@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千代田グラビヤ安全教育管理アプリ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Meiryo','Hiragino Kaku Gothic Pro',sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+input,select,textarea{font-family:inherit}
+
+/* ヘッダー */
+.header{background:#fff;color:#1B3A8C;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.header-title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:.5px;color:#1B3A8C}
+.header-logo{height:44px;width:auto;display:block;border-radius:3px}
+.btn-new{background:#A7AE4C;color:#fff;border-radius:20px;padding:10px 24px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;transition:.2s}
+.btn-new:hover{background:#8f9540;color:#fff}
+
+/* ナビ（コーポレートカラー PANTONE 2748C） */
+.nav{background:#1B3A8C;border-bottom:none;display:flex;padding:0 24px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.nav-tab{padding:14px 16px;font-size:14px;color:rgba(255,255,255,.70);border-bottom:3px solid transparent;transition:.15s;cursor:pointer}
+.nav-tab:hover{color:#fff}
+.nav-tab.active{color:#fff;border-bottom-color:#A7AE4C;font-weight:600}
+.tab-badge{background:rgba(255,255,255,.20);color:#fff;font-size:11px;padding:1px 7px;border-radius:10px;margin-left:5px}
+
+/* メイン */
+.main{max-width:1100px;margin:0 auto;padding:24px 20px}
+
+/* カード */
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:20px}
+
+/* サマリーカード */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:700px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+.summary-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:18px;border-left:4px solid #3b82f6}
+.summary-card.green{border-left-color:#22c55e}
+.summary-card.purple{border-left-color:#a855f7}
+.summary-card.orange{border-left-color:#f97316}
+.summary-label{font-size:11px;color:#94a3b8;margin-bottom:6px}
+.summary-value{font-size:30px;font-weight:700;color:#1e293b}
+
+/* ダッシュボードグリッド */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.dash-grid{grid-template-columns:1fr}}
+.section-title{font-size:14px;font-weight:600;color:#475569;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+
+/* 最近の記録 */
+.recent-item{padding:10px 12px;border-radius:8px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.recent-item:hover{background:#f8fafc;border-color:#e2e8f0}
+.recent-item+.recent-item{margin-top:8px}
+.recent-item-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.recent-item-theme{font-size:14px;font-weight:500}
+.recent-item-date{font-size:11px;color:#94a3b8}
+.recent-item-sub{font-size:12px;color:#94a3b8;margin-left:4px}
+
+/* カテゴリバー */
+.cat-row{margin-bottom:12px}
+.cat-row-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:#475569}
+.cat-bar-bg{background:#f1f5f9;border-radius:4px;height:8px}
+.cat-bar{background:#3b82f6;height:8px;border-radius:4px;transition:.4s}
+
+/* バッジ */
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:10px}
+.badge-proc{background:#e0f2fe;color:#0369a1}
+.badge-kyt{background:#dbeafe;color:#1d4ed8}
+.badge-fire{background:#fee2e2;color:#b91c1c}
+.badge-evac{background:#ffedd5;color:#c2410c}
+.badge-chem{background:#f3e8ff;color:#7e22ce}
+.badge-machine{background:#f1f5f9;color:#475569}
+.badge-fall{background:#fef9c3;color:#854d0e}
+.badge-heat{background:#fef3c7;color:#92400e}
+.badge-elec{background:#cffafe;color:#0e7490}
+.badge-noise{background:#ccfbf1;color:#0f766e}
+.badge-other{background:#dcfce7;color:#15803d}
+
+/* 検索バー */
+.filter-bar{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-label{font-size:11px;color:#64748b}
+.filter-input{border:1px solid #cbd5e1;border-radius:8px;padding:7px 12px;font-size:13px;outline:none;transition:.15s}
+.filter-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.filter-input.wide{min-width:220px}
+.btn-clear{color:#64748b;font-size:13px;padding:7px 10px;border-radius:8px;transition:.15s}
+.btn-clear:hover{background:#f1f5f9}
+.btn-csv{background:#16a34a;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;transition:.15s;margin-left:auto}
+.btn-csv:hover{background:#15803d}
+
+/* テーブル */
+.count-label{font-size:13px;color:#94a3b8;margin-bottom:10px}
+.table-wrap{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow:hidden}
+.table-empty{text-align:center;padding:60px 20px;color:#94a3b8}
+.table-empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}
+.table-empty-link{color:#3b82f6;font-size:13px;margin-top:8px;cursor:pointer}
+.table-empty-link:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:#f8fafc;border-bottom:1px solid #e2e8f0}
+th{padding:11px 14px;text-align:left;font-weight:600;color:#475569;white-space:nowrap}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:#1e40af}
+td{padding:11px 14px;border-bottom:1px solid #f1f5f9;color:#334155}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f8fafc;cursor:pointer}
+.td-actions{display:flex;gap:4px;justify-content:flex-end}
+.btn-icon{padding:5px;border-radius:6px;color:#94a3b8;transition:.15s}
+.btn-icon:hover.edit{color:#2563eb;background:#dbeafe}
+.btn-icon:hover.del{color:#dc2626;background:#fee2e2}
+.attach-icon{color:#3b82f6}
+
+/* モーダル共通 */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{background:#1e3a8a;color:#fff;padding:16px 22px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.modal-header.gray{background:#334155}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{padding:4px;border-radius:6px;color:#93c5fd;transition:.15s}
+.modal-close:hover{background:rgba(255,255,255,.15);color:#fff}
+.modal-body{padding:24px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid #f1f5f9}
+
+/* フォーム */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:500px){.form-row{grid-template-columns:1fr}}
+.form-group{margin-bottom:16px}
+.form-label{font-size:13px;font-weight:500;color:#374151;display:block;margin-bottom:5px}
+.required{color:#ef4444;margin-left:2px}
+.form-control{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;font-size:13px;outline:none;transition:.15s}
+.form-control:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+textarea.form-control{resize:vertical;min-height:90px}
+.form-hint{font-size:11px;color:#94a3b8;margin-top:4px}
+/* 社員番号 + 受講者入力 横並び */
+.trainee-input-row{display:flex;gap:8px;align-items:flex-end}
+.empno-wrap{flex-shrink:0;width:110px}
+.empno-label{font-size:11px;color:#64748b;font-weight:500;margin-bottom:4px}
+.empno-input{text-align:center;letter-spacing:.1em;font-weight:600}
+/* 社員番号バッジ（受講者別カード） */
+.emp-no-badge{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+
+/* 受講者タグ入力 */
+.trainee-box{border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;min-height:44px;display:flex;flex-wrap:wrap;gap:4px;transition:.15s;cursor:text}
+.trainee-box:focus-within{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+.trainee-tag{background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:3px 10px;font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.trainee-tag-del{color:#93c5fd;font-size:16px;line-height:1;cursor:pointer}
+.trainee-tag-del:hover{color:#1d4ed8}
+.trainee-input{border:none;outline:none;font-size:13px;min-width:120px;flex:1;padding:2px 4px;font-family:inherit}
+
+/* ファイル添付 */
+.file-drop{border:2px dashed #cbd5e1;border-radius:8px;padding:14px 16px;cursor:pointer;transition:.15s;font-size:13px;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;box-sizing:border-box;width:100%}
+.file-drop:hover{border-color:#3b82f6;background:#f0f7ff;color:#1e40af}
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.file-item{display:flex;align-items:center;gap:8px;font-size:12px;background:#f8fafc;padding:6px 12px;border-radius:6px;color:#475569}
+.file-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-size{color:#94a3b8;flex-shrink:0}
+.file-del{color:#94a3b8;flex-shrink:0;transition:.15s}
+.file-del:hover{color:#dc2626}
+
+/* ボタン */
+.btn{border-radius:8px;padding:8px 20px;font-size:14px;font-weight:600;transition:.15s;border:none;cursor:pointer}
+.btn-primary{background:#1e3a8a;color:#fff}
+.btn-primary:hover{background:#1e40af}
+.btn-secondary{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.btn-secondary:hover{background:#e2e8f0}
+
+/* 受講者チェックリスト（フォーム用） */
+.trainee-checklist{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.trainee-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;transition:.15s}
+.trainee-item.is-checked{background:#f0fdf4;border-color:#bbf7d0}
+.trainee-check{width:16px;height:16px;cursor:pointer;accent-color:#16a34a;flex-shrink:0}
+.trainee-item-name{flex:1;font-size:13px;color:#334155}
+.trainee-item-name.is-checked{color:#15803d;font-weight:600}
+.trainee-confirm-time{font-size:11px;color:#16a34a;flex-shrink:0;white-space:nowrap}
+.trainee-item-del{color:#94a3b8;font-size:15px;cursor:pointer;flex-shrink:0;padding:0 2px;line-height:1}
+.trainee-item-del:hover{color:#dc2626}
+/* 確認状況バッジ（一覧用） */
+.confirm-all{color:#16a34a;font-size:12px;font-weight:700}
+.confirm-partial{color:#d97706;font-size:12px;font-weight:700}
+.confirm-none{color:#94a3b8;font-size:12px}
+/* 詳細モーダル */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.detail-item-label{font-size:11px;color:#64748b;margin-bottom:4px}
+.detail-item-value{font-size:14px;font-weight:500;color:#1e293b}
+.detail-section{margin-bottom:16px}
+.detail-content{background:#f8fafc;border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;color:#334155;line-height:1.6}
+.trainee-list{display:flex;flex-wrap:wrap;gap:4px}
+.trainee-tag.tag-checked{background:#dcfce7;color:#15803d}
+.trainee-tag.tag-unchecked{background:#f1f5f9;color:#64748b}
+
+/* 受講者別ビュー */
+.trainee-page-bar{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.trainee-card{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px;overflow:hidden;transition:.15s}
+.trainee-card-header{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.trainee-card-header:hover{background:#f8fafc}
+.trainee-card-left{}
+.trainee-card-name{font-size:15px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:6px}
+.trainee-card-meta{font-size:12px;color:#94a3b8;margin-top:3px}
+.trainee-card-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px}
+.trainee-toggle{color:#94a3b8;font-size:14px;transition:transform .2s;margin-left:4px}
+.trainee-card.open .trainee-toggle{transform:rotate(180deg)}
+.trainee-body{display:none;border-top:1px solid #f1f5f9;padding:16px 20px}
+.trainee-card.open .trainee-body{display:block}
+/* カテゴリ状況グリッド */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
+@media(max-width:600px){.cat-grid{grid-template-columns:1fr}}
+.cat-item{border-radius:8px;padding:7px 10px;font-size:12px;display:flex;align-items:center;gap:6px}
+.cat-item.s-ok{background:#f0fdf4;border:1px solid #bbf7d0}
+.cat-item.s-warn{background:#fefce8;border:1px solid #fde68a}
+.cat-item.s-danger{background:#fff7ed;border:1px solid #fed7aa}
+.cat-item.s-none{background:#f8fafc;border:1px solid #e2e8f0}
+.cat-item-name{flex:1;font-weight:500}
+.cat-item-right{text-align:right;flex-shrink:0}
+.cat-item-badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-bottom:2px}
+.b-ok{background:#dcfce7;color:#166534}
+.b-warn{background:#fef9c3;color:#854d0e}
+.b-danger{background:#fee2e2;color:#991b1b}
+.b-none{background:#f1f5f9;color:#64748b}
+.cat-item-when{font-size:10px;opacity:.75}
+/* 受講履歴 */
+.history-section-title{font-size:12px;font-weight:700;color:#475569;padding:10px 0 6px;border-top:1px solid #f1f5f9;margin-top:4px}
+.history-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f8fafc;font-size:13px}
+.history-row:last-child{border-bottom:none}
+.history-date{color:#94a3b8;flex-shrink:0;font-size:12px;width:96px}
+.history-theme{flex:1;font-weight:500;color:#1e293b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-cat{flex-shrink:0}
+.history-chk{flex-shrink:0;font-size:11px;font-weight:600}
+.history-chk.ok{color:#16a34a}
+.history-chk.ng{color:#cbd5e1}
+/* 受講記録テーブル（受講者別ビュー内） */
+.trainee-rec-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.trainee-rec-table th{background:#f8fafc;color:#64748b;font-weight:600;padding:6px 8px;text-align:left;border-bottom:2px solid #e2e8f0;white-space:nowrap}
+.trainee-rec-table td{padding:7px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.trainee-rec-row{cursor:pointer;transition:background .15s}
+.trainee-rec-row:hover{background:#f0f9ff}
+.trainee-rec-row:last-child td{border-bottom:none}
+.trec-date{color:#94a3b8;white-space:nowrap;font-size:11px}
+.trec-theme{font-weight:500;color:#1e293b;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trec-trainer{color:#475569;white-space:nowrap}
+/* ステータスバッジ（カード右） */
+.sb-miss{background:#fee2e2;color:#991b1b;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.sb-reck{background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.sb-good{background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.sb-warn{background:#fff7ed;color:#9a3412;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+/* 再教育フラグ */
+.retraining-check-wrap{margin-top:8px;display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 12px;cursor:pointer;user-select:none}
+.retraining-check-wrap input[type=checkbox]{width:16px;height:16px;accent-color:#ea580c;cursor:pointer;flex-shrink:0}
+.retraining-check-wrap span{font-size:12px;color:#9a3412;font-weight:500}
+.retraining-tag{display:inline-block;background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:5px;vertical-align:middle;white-space:nowrap}
+/* ダウンロードリンク */
+.attach-dl{font-size:11px;color:#3b82f6;cursor:pointer;flex-shrink:0}
+.attach-dl:hover{text-decoration:underline}
+
+/* トースト */
+.toast{position:fixed;bottom:24px;right:24px;background:#16a34a;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:999;display:none;align-items:center;gap:8px;animation:slideUp .25s ease}
+.toast.error{background:#dc2626}
+.toast.show{display:flex}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* 空ダッシュボード */
+.empty-dash{text-align:center;padding:40px 20px;color:#94a3b8}
+
+/* アイコン（SVGインライン） */
+svg{display:inline-block;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<header class="header">
+  <div class="header-title">
+    <img src="logo3.png" class="header-logo" alt="千代田グラビヤ ロゴ">
+    安全教育管理アプリ
+  </div>
+  <button class="btn-new" onclick="openForm()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg>
+    新規登録
+  </button>
+</header>
+
+<!-- ナビ -->
+<nav class="nav">
+  <div class="nav-tab active" id="tab-dashboard" onclick="switchPage('dashboard')">ダッシュボード</div>
+  <div class="nav-tab" id="tab-list" onclick="switchPage('list')">
+    教育記録一覧 <span class="tab-badge" id="badge-count">0</span>
+  </div>
+  <div class="nav-tab" id="tab-trainees" onclick="switchPage('trainees')">
+    受講者別 <span class="tab-badge" id="badge-trainee-count">0</span>
+  </div>
+</nav>
+
+<!-- メイン -->
+<main class="main">
+
+  <!-- ダッシュボード -->
+  <div id="page-dashboard">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-label">総教育回数</div>
+        <div class="summary-value" id="stat-total">0</div>
+      </div>
+      <div class="summary-card green">
+        <div class="summary-label">今月の実施回数</div>
+        <div class="summary-value" id="stat-month">0</div>
+      </div>
+      <div class="summary-card purple">
+        <div class="summary-label">延べ受講者数</div>
+        <div class="summary-value" id="stat-trainees">0</div>
+      </div>
+      <div class="summary-card orange">
+        <div class="summary-label">教育カテゴリ数</div>
+        <div class="summary-value" id="stat-cats">0</div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <div class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          最近の教育記録
+        </div>
+        <div id="recent-list"></div>
+      </div>
+      <div class="card">
+        <div class="section-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          カテゴリ別実施件数
+        </div>
+        <div id="cat-stats"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一覧 -->
+  <div id="page-list" style="display:none">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span class="filter-label">キーワード</span>
+        <input class="filter-input wide" id="f-search" type="text" placeholder="テーマ・実施者・受講者で検索..." oninput="renderList()">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">カテゴリ</span>
+        <select class="filter-input" id="f-cat" onchange="renderList()">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">期間（開始）</span>
+        <input class="filter-input" id="f-from" type="date" onchange="renderList()">
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">期間（終了）</span>
+        <input class="filter-input" id="f-to" type="date" onchange="renderList()">
+      </div>
+      <button class="btn-clear" onclick="clearFilters()">クリア</button>
+      <button class="btn-csv" onclick="exportCSV()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        CSV出力
+      </button>
+    </div>
+    <div class="count-label" id="list-count">0件</div>
+    <div class="table-wrap">
+      <div id="table-empty" class="table-empty" style="display:none">
+        <div class="table-empty-icon">📋</div>
+        <div>教育記録がありません</div>
+        <div class="table-empty-link" onclick="openForm()">最初の記録を追加する</div>
+      </div>
+      <table id="rec-table" style="display:none">
+        <thead>
+          <tr>
+            <th class="sortable" onclick="sortBy('date')">実施日 <span id="sort-date-icon"></span></th>
+            <th>カテゴリ</th>
+            <th>教育テーマ</th>
+            <th>教育実施者</th>
+            <th>受講/確認</th>
+            <th>添付</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rec-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 受講者別 -->
+  <div id="page-trainees" style="display:none">
+    <div class="trainee-page-bar">
+      <div class="filter-group" style="flex:1">
+        <span class="filter-label">受講者名 / 社員番号で検索</span>
+        <input class="filter-input wide" id="t-search" type="text" placeholder="氏名または社員番号を入力..." oninput="renderTrainees()">
+      </div>
+      <div id="t-count" class="count-label" style="margin:0;white-space:nowrap;align-self:flex-end"></div>
+    </div>
+    <div id="trainee-cards"></div>
+  </div>
+</main>
+
+<!-- 登録/編集モーダル -->
+<div class="modal-overlay" id="form-modal" onclick="closeFormOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="form-modal-title">新規教育記録を登録</span>
+      <button class="modal-close" onclick="closeForm()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">実施日<span class="required">*</span></label>
+          <input class="form-control" id="f-date" type="date" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">教育要素<span class="required">*</span></label>
+          <select class="form-control" id="f-element" required></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">カテゴリ<span class="required">*</span></label>
+        <select class="form-control" id="f-category" required></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">教育テーマ<span class="required">*</span></label>
+        <input class="form-control" id="f-theme" type="text" placeholder="例：カッター取扱い、クレーン操作、KYT訓練（高所作業）" required>
+        <label class="retraining-check-wrap" for="f-needs-retraining">
+          <input type="checkbox" id="f-needs-retraining">
+          <span>🔄 定期的な再教育が必要な教育内容として登録する</span>
+        </label>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">教育実施地区<span class="required">*</span></label>
+          <select class="form-control" id="f-district" required></select>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">教育実施者所属</label>
+          <input class="form-control" id="f-dept" type="text" placeholder="例：製造部印刷課">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">教育実施者<span class="required">*</span></label>
+        <input class="form-control" id="f-trainer" type="text" placeholder="例：千代田 太郎">
+      </div>
+      <div class="form-group">
+        <label class="form-label">受講者</label>
+        <div class="trainee-input-row">
+          <div class="empno-wrap">
+            <div class="empno-label">受講者社員番号</div>
+            <input class="form-control empno-input" id="f-emp-no" type="text" inputmode="numeric" placeholder="半角数字4桁" maxlength="4">
+          </div>
+          <div style="flex:1">
+            <div class="trainee-box" id="trainee-box" onclick="document.getElementById('trainee-input').focus()">
+              <input class="trainee-input" id="trainee-input" type="text" placeholder="氏名を入力してEnter..."
+                onkeydown="handleTraineeKey(event)">
+            </div>
+          </div>
+        </div>
+        <div id="trainee-checklist" class="trainee-checklist"></div>
+        <div class="form-hint">社員番号を入力後、氏名を入力してEnter ／ 追加後、☑チェックで受講確認を記録できます</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">教育内容・詳細</label>
+        <textarea class="form-control" id="f-desc" placeholder="教育内容の詳細、実施ポイント、気づき事項など..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">添付ファイル</label>
+        <label class="file-drop">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          <span>クリックしてファイルを選択（PDF・画像・Word等）</span>
+          <input type="file" id="file-input" multiple style="display:none" onchange="onFileChange(event)">
+        </label>
+        <div class="file-list" id="file-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeForm()">キャンセル</button>
+        <button class="btn btn-primary" onclick="saveTraining()">登録する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 詳細モーダル -->
+<div class="modal-overlay" id="detail-modal" onclick="if(event.target===this)closeDetail()">
+  <div class="modal">
+    <div class="modal-header gray">
+      <span class="modal-title" id="detail-title">教育記録詳細</span>
+      <button class="modal-close" onclick="closeDetail()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div><div class="detail-item-label">実施日</div><div class="detail-item-value" id="d-date"></div></div>
+        <div><div class="detail-item-label">教育実施者</div><div class="detail-item-value" id="d-trainer"></div></div>
+        <div><div class="detail-item-label">教育要素</div><div class="detail-item-value" id="d-element"></div></div>
+        <div><div class="detail-item-label">カテゴリ</div><div class="detail-item-value" id="d-category"></div></div>
+        <div><div class="detail-item-label">教育実施地区</div><div class="detail-item-value" id="d-district"></div></div>
+        <div><div class="detail-item-label">教育実施者所属</div><div class="detail-item-value" id="d-dept"></div></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-item-label" style="margin-bottom:8px">受講者 <span id="d-count-label"></span></div>
+        <div class="trainee-list" id="d-trainees"></div>
+      </div>
+      <div class="detail-section" id="d-desc-section">
+        <div class="detail-item-label" style="margin-bottom:6px">教育内容・詳細</div>
+        <div class="detail-content" id="d-desc"></div>
+      </div>
+      <div class="detail-section" id="d-files-section" style="display:none">
+        <div class="detail-item-label" style="margin-bottom:8px">添付ファイル</div>
+        <div class="file-list" id="d-files"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="editFromDetail()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          編集
+        </button>
+        <button class="btn btn-primary" onclick="closeDetail()">閉じる</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- トースト -->
+<div class="toast" id="toast"></div>
+
+<script>
+// =====================
+// データ管理
+// =====================
+const STORAGE_KEY = 'safety_training_v1';
+const CATEGORIES = [
+  '安全作業手順','機械・装置安全','有機溶剤・化学品取扱い','転倒・転落防止',
+  'KYT（危険予知訓練）','その他'
+];
+const ELEMENTS = ['基礎教育','職場教育','作業教育','再教育'];
+const DISTRICTS = ['第一工場','第二工場','第三工場','草加工場','稲敷工場','本社地区'];
+const CAT_CLASS = {
+  '安全作業手順':'badge-proc','機械・装置安全':'badge-machine',
+  'KYT（危険予知訓練）':'badge-kyt','消火訓練':'badge-fire','避難訓練':'badge-evac',
+  '有機溶剤・化学品取扱い':'badge-chem','転倒・転落防止':'badge-fall',
+  '熱中症予防':'badge-heat','電気安全':'badge-elec','その他':'badge-other'
+};
+
+let records = [];
+let sortKey = 'date', sortDir = 'desc';
+let currentDetailId = null;
+let formTrainees = [];
+let formAttachments = [];
+
+function load() {
+  try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { records = []; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function fmtDate(s) {
+  if(!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+function fmtSize(b) {
+  if(!b) return '';
+  if(b<1024) return b+'B';
+  if(b<1048576) return (b/1024).toFixed(1)+'KB';
+  return (b/1048576).toFixed(1)+'MB';
+}
+
+// =====================
+// ページ切替
+// =====================
+let currentPage = 'dashboard';
+function switchPage(page) {
+  currentPage = page;
+  document.getElementById('page-dashboard').style.display = page==='dashboard' ? '' : 'none';
+  document.getElementById('page-list').style.display = page==='list' ? '' : 'none';
+  document.getElementById('page-trainees').style.display = page==='trainees' ? '' : 'none';
+  document.getElementById('tab-dashboard').classList.toggle('active', page==='dashboard');
+  document.getElementById('tab-list').classList.toggle('active', page==='list');
+  document.getElementById('tab-trainees').classList.toggle('active', page==='trainees');
+  if(page==='dashboard') renderDashboard();
+  else if(page==='list') renderList();
+  else if(page==='trainees') renderTrainees();
+}
+
+// =====================
+// 受講者別ビュー
+// =====================
+function computeTraineeMap() {
+  const map = {};
+  records.forEach(r => {
+    (r.trainees||[]).forEach(t => {
+      const p = normalizePerson(t);
+      if(!map[p.name]) map[p.name] = {name:p.name, empNo:p.empNo||'', trainings:[]};
+      else if(!map[p.name].empNo && p.empNo) map[p.name].empNo = p.empNo;
+      map[p.name].trainings.push({
+        id:r.id, date:r.date, theme:r.theme,
+        category:r.category, element:r.element||'',
+        district:r.district||'', trainer:r.trainer||'',
+        confirmed:p.checked, confirmedAt:p.checkedAt,
+        needsRetraining:r.needsRetraining||false
+      });
+    });
+  });
+  Object.values(map).forEach(p => {
+    p.trainings.sort((a,b)=>b.date.localeCompare(a.date));
+    p.lastDate = p.trainings[0]?.date||'';
+    p.catDates = {};
+    p.catNeedsRetraining = {};
+    p.trainings.forEach(t=>{
+      if(!p.catDates[t.category]) p.catDates[t.category]=t.date;
+      if(t.needsRetraining) p.catNeedsRetraining[t.category]=true;
+    });
+  });
+  return map;
+}
+function daysSince(dateStr) {
+  if(!dateStr) return Infinity;
+  return Math.floor((new Date()-new Date(dateStr+'T00:00:00'))/(86400000));
+}
+function elapsedLabel(days) {
+  if(days===0) return '本日';
+  if(days<30) return `${days}日前`;
+  if(days<365) return `約${Math.floor(days/30)}ヶ月前`;
+  return `約${(days/365).toFixed(1)}年前`;
+}
+function uniqueTraineeCount() {
+  const s=new Set();
+  records.forEach(r=>(r.trainees||[]).forEach(t=>s.add(normalizePerson(t).name)));
+  return s.size;
+}
+function renderTrainees() {
+  const q=(document.getElementById('t-search')?.value||'').trim().toLowerCase();
+  const map=computeTraineeMap();
+  document.getElementById('badge-trainee-count').textContent=Object.keys(map).length;
+  let persons=Object.values(map).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  if(q) persons=persons.filter(p=>p.name.toLowerCase().includes(q)||(p.empNo&&p.empNo.includes(q)));
+  document.getElementById('t-count').textContent=`${persons.length}名表示`;
+  const container=document.getElementById('trainee-cards');
+  if(!persons.length){
+    container.innerHTML='<div class="table-empty"><div class="table-empty-icon">👤</div><div>受講者の記録がありません</div></div>';
+    return;
+  }
+  container.innerHTML=persons.map((p,idx)=>{
+    const total=p.trainings.length;
+    const confirmed=p.trainings.filter(t=>t.confirmed).length;
+    const CATS_COUNTED=CATEGORIES.filter(c=>c!=='その他');
+    const missingCats=CATS_COUNTED.filter(c=>!p.catDates[c]);
+    // ヘッダーバッジ用：再教育件数はレコード単位でカウント
+    const recheckRecs=p.trainings.filter(t=>t.needsRetraining&&daysSince(t.date)>365);
+    const warnRecs=p.trainings.filter(t=>t.needsRetraining&&daysSince(t.date)>180&&daysSince(t.date)<=365);
+
+    // カテゴリ状況グリッド
+    const catGrid=CATEGORIES.map(cat=>{
+      const last=p.catDates[cat];
+      if(!last) return `
+        <div class="cat-item s-none">
+          <span>❌</span>
+          <span class="cat-item-name">${esc(cat)}</span>
+          <div class="cat-item-right"><span class="cat-item-badge b-none">未受講</span></div>
+        </div>`;
+      const days=daysSince(last);
+      const needsCheck=p.catNeedsRetraining[cat]||false;
+      let sc='s-ok',badge='<span class="cat-item-badge b-ok">受講済</span>';
+      if(needsCheck&&days>365){sc='s-danger';badge='<span class="cat-item-badge b-danger">再教育推奨</span>';}
+      else if(needsCheck&&days>180){sc='s-warn';badge='<span class="cat-item-badge b-warn">要確認</span>';}
+      const icon=needsCheck&&days>365?'🔴':needsCheck&&days>180?'⚠️':'✅';
+      return `
+        <div class="cat-item ${sc}">
+          <span>${icon}</span>
+          <span class="cat-item-name">${esc(cat)}</span>
+          <div class="cat-item-right">${badge}<div class="cat-item-when">${elapsedLabel(days)}</div></div>
+        </div>`;
+    }).join('');
+
+    // 受講記録一覧テーブル（クリックで詳細ポップアップ）
+    const histRows=`
+      <table class="trainee-rec-table">
+        <thead><tr>
+          <th>実施日</th><th>カテゴリ</th><th>教育テーマ</th><th>教育実施者</th><th>受講状況</th>
+        </tr></thead>
+        <tbody>${p.trainings.map(t=>`
+          <tr class="trainee-rec-row" onclick="viewDetail('${t.id}')">
+            <td class="trec-date">${fmtDate(t.date)}</td>
+            <td><span class="badge ${CAT_CLASS[t.category]||'badge-other'}">${esc(t.category)}</span></td>
+            <td class="trec-theme" title="${esc(t.theme)}">${esc(t.theme)}${t.needsRetraining?'<span class="retraining-tag">🔄再教育</span>':''}</td>
+            <td class="trec-trainer">${esc(t.trainer)}</td>
+            <td class="history-chk ${t.confirmed?'ok':'ng'}">${t.confirmed?'✓ 確認済':'未確認'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    // カードヘッダー右のバッジ（再教育を左、未受講カテゴリを右）
+    let rightBadges='';
+    if(recheckRecs.length) rightBadges+=`<span class="sb-reck">再教育 ${recheckRecs.length}件</span>`;
+    else if(warnRecs.length) rightBadges+=`<span class="sb-warn">要確認 ${warnRecs.length}件</span>`;
+    rightBadges+=`<span class="${missingCats.length?'sb-miss':'sb-good'}">未受講カテゴリ ${missingCats.length}／${CATS_COUNTED.length}件</span>`;
+
+    return `
+    <div class="trainee-card" id="tc-${idx}">
+      <div class="trainee-card-header" onclick="toggleTraineeCard(${idx})">
+        <div class="trainee-card-left">
+          <div class="trainee-card-name">${p.empNo?`<span class="emp-no-badge">社員番号 ${esc(p.empNo)}</span> `:''}👤 ${esc(p.name)}</div>
+          <div class="trainee-card-meta">受講 ${total}回 ／ 最終受講: ${p.lastDate?fmtDate(p.lastDate):'記録なし'} ／ 確認済: ${confirmed}回</div>
+        </div>
+        <div class="trainee-card-right">
+          ${rightBadges}
+          <span class="trainee-toggle">▼</span>
+        </div>
+      </div>
+      <div class="trainee-body">
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px">カテゴリ別受講状況</div>
+        <div class="cat-grid">${catGrid}</div>
+        <div class="history-section-title">受講記録一覧（新しい順）</div>
+        ${histRows}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleTraineeCard(idx) {
+  document.getElementById('tc-'+idx)?.classList.toggle('open');
+}
+
+// =====================
+// ダッシュボード
+// =====================
+function renderDashboard() {
+  const total = records.length;
+  const ym = todayStr().slice(0,7);
+  const monthCount = records.filter(r=>r.date.startsWith(ym)).length;
+  const totalTrainees = records.reduce((s,r)=>s+r.trainees.length,0);
+  const cats = new Set(records.map(r=>r.category)).size;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-month').textContent = monthCount;
+  document.getElementById('stat-trainees').textContent = totalTrainees;
+  document.getElementById('stat-cats').textContent = cats;
+  document.getElementById('badge-count').textContent = total;
+  document.getElementById('badge-trainee-count').textContent = Object.keys(computeTraineeMap()).length;
+
+  // 最近の記録
+  const recent = [...records].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const el = document.getElementById('recent-list');
+  if(!recent.length) {
+    el.innerHTML = '<div class="empty-dash">記録がありません</div>';
+  } else {
+    el.innerHTML = recent.map(r=>`
+      <div class="recent-item" onclick="viewDetail('${r.id}')">
+        <div class="recent-item-top">
+          <span><span class="badge ${CAT_CLASS[r.category]||'badge-other'}">${esc(r.category)}</span>
+          <span class="recent-item-theme" style="margin-left:6px">${esc(r.theme)}</span></span>
+          <span class="recent-item-date">${fmtDate(r.date)}</span>
+        </div>
+        <div class="recent-item-sub">${esc(r.district||'-')} / ${esc(r.dept||'-')} / 実施者: ${esc(r.trainer||'-')} / 受講者: ${r.trainees.length}名</div>
+      </div>`).join('');
+  }
+
+  // カテゴリ統計
+  const catMap = {};
+  records.forEach(r=>{ catMap[r.category]=(catMap[r.category]||0)+1; });
+  const sorted = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  const catEl = document.getElementById('cat-stats');
+  if(!sorted.length) {
+    catEl.innerHTML = '<div class="empty-dash">記録がありません</div>';
+  } else {
+    catEl.innerHTML = sorted.map(([cat,cnt])=>`
+      <div class="cat-row">
+        <div class="cat-row-top"><span>${esc(cat)}</span><span style="font-weight:600">${cnt}件</span></div>
+        <div class="cat-bar-bg"><div class="cat-bar" style="width:${(cnt/total*100).toFixed(0)}%"></div></div>
+      </div>`).join('');
+  }
+}
+
+// =====================
+// 一覧
+// =====================
+function getFiltered() {
+  const q = (document.getElementById('f-search')?.value||'').toLowerCase();
+  const cat = document.getElementById('f-cat')?.value||'';
+  const from = document.getElementById('f-from')?.value||'';
+  const to = document.getElementById('f-to')?.value||'';
+
+  let list = [...records];
+  if(q) list = list.filter(r=>
+    r.theme.toLowerCase().includes(q)||
+    r.trainer.toLowerCase().includes(q)||
+    r.trainees.some(t=>normalizePerson(t).name.toLowerCase().includes(q))||
+    (r.description||'').toLowerCase().includes(q)
+  );
+  if(cat) list = list.filter(r=>r.category===cat);
+  if(from) list = list.filter(r=>r.date>=from);
+  if(to) list = list.filter(r=>r.date<=to);
+  list.sort((a,b)=>{
+    const av=a[sortKey]||'', bv=b[sortKey]||'';
+    return sortDir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  return list;
+}
+
+function renderList() {
+  const list = getFiltered();
+  document.getElementById('list-count').textContent = list.length + '件表示';
+  const empty = document.getElementById('table-empty');
+  const table = document.getElementById('rec-table');
+  const tbody = document.getElementById('rec-tbody');
+  if(!list.length) {
+    empty.style.display=''; table.style.display='none'; return;
+  }
+  empty.style.display='none'; table.style.display='';
+  tbody.innerHTML = list.map(r=>{
+    const persons = (r.trainees||[]).map(normalizePerson);
+    const total = persons.length;
+    const chk = persons.filter(p=>p.checked).length;
+    const confirmBadge = total===0 ? '<span class="confirm-none">-</span>'
+      : chk===total ? `<span class="confirm-all">✓ ${chk}/${total}名</span>`
+      : chk>0 ? `<span class="confirm-partial">${chk}/${total}名</span>`
+      : `<span class="confirm-none">0/${total}名</span>`;
+    return `
+    <tr onclick="viewDetail('${r.id}')">
+      <td>${fmtDate(r.date)}</td>
+      <td><span class="badge ${CAT_CLASS[r.category]||'badge-other'}">${esc(r.category)}</span></td>
+      <td style="font-weight:500">${esc(r.theme)}${r.needsRetraining?'<span class="retraining-tag">🔄再教育</span>':''}</td>
+      <td>${esc(r.trainer)}</td>
+      <td>${confirmBadge}</td>
+      <td>${r.attachments?.length?'<span class="attach-icon">📎</span>':''}</td>
+      <td onclick="event.stopPropagation()">
+        <div class="td-actions">
+          <button class="btn-icon edit" onclick="openForm('${r.id}')" title="編集">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon del" onclick="deleteRecord('${r.id}')" title="削除">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // ソートアイコン
+  document.getElementById('sort-date-icon').textContent = sortKey==='date' ? (sortDir==='asc'?'↑':'↓') : '';
+}
+
+function sortBy(key) {
+  if(sortKey===key) sortDir = sortDir==='asc'?'desc':'asc';
+  else { sortKey=key; sortDir='desc'; }
+  renderList();
+}
+
+function clearFilters() {
+  document.getElementById('f-search').value='';
+  document.getElementById('f-cat').value='';
+  document.getElementById('f-from').value='';
+  document.getElementById('f-to').value='';
+  renderList();
+}
+
+// =====================
+// フォーム
+// =====================
+function buildCategorySelects() {
+  const catOpts = '<option value="">選択してください</option>' + CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  document.getElementById('f-category').innerHTML = catOpts;
+  document.getElementById('f-cat').innerHTML = '<option value="">すべて</option>' + CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const elmOpts = '<option value="">選択してください</option>' + ELEMENTS.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('');
+  document.getElementById('f-element').innerHTML = elmOpts;
+  const distOpts = '<option value="">選択してください</option>' + DISTRICTS.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  document.getElementById('f-district').innerHTML = distOpts;
+}
+
+function openForm(id) {
+  formTrainees = [];
+  formAttachments = [];
+  document.getElementById('edit-id').value = '';
+  document.getElementById('f-date').value = todayStr();
+  document.getElementById('f-element').value = '';
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-theme').value = '';
+  document.getElementById('f-needs-retraining').checked = false;
+  document.getElementById('f-district').value = '';
+  document.getElementById('f-dept').value = '';
+  document.getElementById('f-trainer').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('trainee-input').value = '';
+  document.getElementById('f-emp-no').value = '';
+
+  if(id) {
+    const r = records.find(x=>x.id===id);
+    if(!r) return;
+    document.getElementById('form-modal-title').textContent = '教育記録を編集';
+    document.getElementById('edit-id').value = r.id;
+    document.getElementById('f-date').value = r.date;
+    document.getElementById('f-element').value = r.element||'';
+    document.getElementById('f-category').value = r.category;
+    document.getElementById('f-theme').value = r.theme;
+    document.getElementById('f-needs-retraining').checked = r.needsRetraining||false;
+    document.getElementById('f-district').value = r.district||'';
+    document.getElementById('f-dept').value = r.dept||'';
+    document.getElementById('f-trainer').value = r.trainer;
+    document.getElementById('f-desc').value = r.description||'';
+    formTrainees = (r.trainees||[]).map(normalizePerson);
+    formAttachments = r.attachments ? [...r.attachments] : [];
+    document.querySelector('.btn.btn-primary').textContent = '更新する';
+  } else {
+    document.getElementById('form-modal-title').textContent = '新規教育記録を登録';
+    document.querySelector('.btn.btn-primary').textContent = '登録する';
+  }
+  renderTagBox();
+  renderFileList();
+  document.getElementById('form-modal').classList.add('open');
+}
+
+function closeForm() {
+  document.getElementById('form-modal').classList.remove('open');
+}
+function closeFormOnBg(e) { if(e.target===e.currentTarget) closeForm(); }
+
+// 受講者ヘルパー
+function normalizePerson(t) {
+  if(typeof t==='string') return {name:t, empNo:'', checked:false, checkedAt:null};
+  return {empNo:'', ...t};
+}
+function fmtTime(iso) {
+  if(!iso) return '';
+  const d = new Date(iso);
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function toggleConfirm(i, checked) {
+  formTrainees[i].checked = checked;
+  formTrainees[i].checkedAt = checked ? new Date().toISOString() : null;
+  renderTagBox();
+}
+
+// 受講者チェックリスト描画
+function renderTagBox() {
+  const listEl = document.getElementById('trainee-checklist');
+  if(!listEl) return;
+  if(!formTrainees.length) { listEl.innerHTML=''; return; }
+  listEl.innerHTML = formTrainees.map((t,i)=>`
+    <div class="trainee-item${t.checked?' is-checked':''}">
+      <input type="checkbox" class="trainee-check" ${t.checked?'checked':''} onchange="toggleConfirm(${i},this.checked)">
+      ${t.empNo?`<span style="font-size:11px;color:#0369a1;font-weight:600;flex-shrink:0">${esc(t.empNo)}</span>`:''}
+      <span class="trainee-item-name${t.checked?' is-checked':''}">${esc(t.name)}</span>
+      ${t.checked&&t.checkedAt?`<span class="trainee-confirm-time">✓ ${fmtTime(t.checkedAt)}</span>`:''}
+      <span class="trainee-item-del" onclick="removeTrainee(${i})">✕</span>
+    </div>`).join('');
+}
+function handleTraineeKey(e) {
+  if(e.key==='Enter'||e.key===',') {
+    e.preventDefault();
+    addTraineeFromInput(true);
+  } else if(e.key==='Tab') {
+    const hasText = document.getElementById('trainee-input').value.trim();
+    if(hasText) {
+      e.preventDefault();
+      addTraineeFromInput(false);
+      document.getElementById('f-desc').focus();
+    }
+  }
+}
+function addTraineeFromInput(keepFocus) {
+  const input = document.getElementById('trainee-input');
+  const empNoInput = document.getElementById('f-emp-no');
+  const empNo = (empNoInput?.value||'').trim();
+  const names = input.value.split(/[,，、]/).map(s=>s.trim()).filter(s=>s);
+  names.forEach(n=>{ if(n&&!formTrainees.some(t=>t.name===n)) formTrainees.push({name:n,empNo,checked:false,checkedAt:null}); });
+  input.value = '';
+  if(empNoInput) empNoInput.value = '';
+  renderTagBox();
+  if(keepFocus) input.focus();
+}
+function removeTrainee(i) {
+  formTrainees.splice(i,1);
+  renderTagBox();
+}
+
+// ファイル
+function onFileChange(e) {
+  Array.from(e.target.files).forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      formAttachments.push({name:file.name, size:file.size, data:reader.result});
+      renderFileList();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value='';
+}
+function removeAttachment(i) {
+  formAttachments.splice(i,1);
+  renderFileList();
+}
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  el.innerHTML = formAttachments.map((f,i)=>`
+    <div class="file-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="file-item-name">${esc(f.name)}</span>
+      <span class="file-size">${fmtSize(f.size)}</span>
+      <span class="file-del" onclick="removeAttachment(${i})">✕</span>
+    </div>`).join('');
+}
+
+function saveTraining() {
+  addTraineeFromInput();
+  const date = document.getElementById('f-date').value;
+  const element = document.getElementById('f-element').value;
+  const category = document.getElementById('f-category').value;
+  const theme = document.getElementById('f-theme').value.trim();
+  const needsRetraining = document.getElementById('f-needs-retraining').checked;
+  const district = document.getElementById('f-district').value;
+  const dept = document.getElementById('f-dept').value.trim();
+  const trainer = document.getElementById('f-trainer').value.trim();
+  if(!date||!element||!category||!theme||!district) { showToast('実施日・教育要素・カテゴリ・教育テーマ・地区は必須です','error'); return; }
+
+  const now = new Date().toISOString();
+  const id = document.getElementById('edit-id').value;
+  if(id) {
+    const idx = records.findIndex(r=>r.id===id);
+    if(idx>=0) {
+      records[idx] = {...records[idx], date, element, category, theme, needsRetraining, district, dept, trainer,
+        trainees:[...formTrainees], description:document.getElementById('f-desc').value,
+        attachments:[...formAttachments], updatedAt:now};
+      showToast('記録を更新しました');
+    }
+  } else {
+    records.push({id:genId(), date, element, category, theme, needsRetraining, district, dept, trainer,
+      trainees:[...formTrainees], description:document.getElementById('f-desc').value,
+      attachments:[...formAttachments], createdAt:now, updatedAt:now});
+    showToast('記録を登録しました');
+  }
+  save();
+  closeForm();
+  renderDashboard();
+  if(currentPage==='list') renderList();
+}
+
+function deleteRecord(id) {
+  if(!confirm('この記録を削除しますか？')) return;
+  records = records.filter(r=>r.id!==id);
+  save();
+  renderDashboard();
+  renderList();
+  showToast('記録を削除しました');
+}
+
+// =====================
+// 詳細モーダル
+// =====================
+function viewDetail(id) {
+  const r = records.find(x=>x.id===id);
+  if(!r) return;
+  currentDetailId = id;
+  document.getElementById('detail-title').innerHTML = esc(r.theme)+(r.needsRetraining?'<span class="retraining-tag" style="font-size:12px;margin-left:8px">🔄再教育</span>':'');
+  document.getElementById('d-date').textContent = fmtDate(r.date);
+  document.getElementById('d-trainer').textContent = r.trainer||'（記録なし）';
+  document.getElementById('d-element').textContent = r.element||'（記録なし）';
+  document.getElementById('d-category').textContent = r.category||'（記録なし）';
+  document.getElementById('d-district').textContent = r.district||'（記録なし）';
+  document.getElementById('d-dept').textContent = r.dept||'（記録なし）';
+  const persons = (r.trainees||[]).map(normalizePerson);
+  const chkCount = persons.filter(p=>p.checked).length;
+  const countLabel = persons.length===0 ? '0名'
+    : `${persons.length}名（${chkCount}名確認済）`;
+  document.getElementById('d-count-label').innerHTML =
+    `<span style="font-weight:600">${countLabel}</span>`;
+  const tEl = document.getElementById('d-trainees');
+  if(persons.length) {
+    tEl.innerHTML = persons.map(p=>{
+      const cls = p.checked ? 'trainee-tag tag-checked' : 'trainee-tag tag-unchecked';
+      const icon = p.checked ? '✓' : '○';
+      const time = p.checked&&p.checkedAt ? `<span style="font-size:10px;margin-left:4px;opacity:.8">${fmtTime(p.checkedAt)}</span>` : '';
+      return `<span class="${cls}">${icon} ${esc(p.name)}${time}</span>`;
+    }).join('');
+  } else {
+    tEl.innerHTML='<span style="color:#94a3b8;font-size:13px">受講者の記録なし</span>';
+  }
+  const descSec = document.getElementById('d-desc-section');
+  if(r.description) {
+    descSec.style.display='';
+    document.getElementById('d-desc').textContent = r.description;
+  } else {
+    descSec.style.display='none';
+  }
+  const filesSec = document.getElementById('d-files-section');
+  if(r.attachments?.length) {
+    filesSec.style.display='';
+    document.getElementById('d-files').innerHTML = r.attachments.map((f,i)=>`
+      <div class="file-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="file-item-name">${esc(f.name)}</span>
+        <span class="file-size">${fmtSize(f.size)}</span>
+        <span class="attach-dl" onclick="dlFile(${records.indexOf(r)},${i})">ダウンロード</span>
+      </div>`).join('');
+  } else {
+    filesSec.style.display='none';
+  }
+  document.getElementById('detail-modal').classList.add('open');
+}
+function closeDetail() { document.getElementById('detail-modal').classList.remove('open'); }
+function editFromDetail() {
+  closeDetail();
+  openForm(currentDetailId);
+}
+function dlFile(ri, fi) {
+  const f = records[ri].attachments[fi];
+  const a = document.createElement('a');
+  a.href = f.data; a.download = f.name; a.click();
+}
+
+// =====================
+// CSV出力
+// =====================
+function exportCSV() {
+  const list = getFiltered();
+  const header = ['実施日','教育要素','カテゴリ','教育テーマ','地区','所属部署','実施者','受講者','確認済受講者','教育内容'];
+  const rows = list.map(r=>{
+    const persons = (r.trainees||[]).map(normalizePerson);
+    const allNames = persons.map(p=>p.name).join('・');
+    const checkedNames = persons.filter(p=>p.checked).map(p=>p.name).join('・');
+    return [
+      r.date, r.element||'', r.category, r.theme, r.district||'', r.dept||'', r.trainer,
+      allNames, checkedNames, r.description||''
+    ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const csv = '﻿' + [header.join(','), ...rows].join('\r\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = '安全教育記録_' + todayStr().replace(/-/g,'') + '.csv';
+  a.click();
+}
+
+// =====================
+// トースト
+// =====================
+let toastTimer;
+function showToast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = (type==='success'?'✓ ':' ') + msg;
+  el.className = 'toast show' + (type==='error'?' error':'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.className='toast'; }, 3000);
+}
+
+// =====================
+// XSS防止
+// =====================
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =====================
+// 初期化
+// =====================
+load();
+buildCategorySelects();
+renderDashboard();
+</script>
+</body>
+</html>
