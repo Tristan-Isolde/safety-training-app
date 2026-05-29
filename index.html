@@ -75,6 +75,15 @@ input,select,textarea{font-family:inherit}
 .badge-noise{background:#ccfbf1;color:#0f766e}
 .badge-other{background:#dcfce7;color:#15803d}
 
+/* カテゴリ複数選択（フォーム内） */
+.cat-cb-group{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.cat-cb-label{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;cursor:pointer;border:2px solid #e2e8f0;background:#f8fafc;font-size:13px;font-weight:500;color:#64748b;transition:.15s;user-select:none}
+.cat-cb-label:hover{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+.cat-cb-label.selected{border-color:#3b82f6;background:#dbeafe;color:#1d4ed8;font-weight:700}
+.cat-cb-label input{display:none}
+.cat-required-hint{font-size:11px;color:#ef4444;margin-top:4px;display:none}
+.cat-required-hint.show{display:block}
+
 /* 検索バー */
 .filter-bar{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .filter-group{display:flex;flex-direction:column;gap:4px}
@@ -450,8 +459,9 @@ svg{display:inline-block;vertical-align:middle}
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">カテゴリ<span class="required">*</span></label>
-        <select class="form-control" id="f-category" required></select>
+        <label class="form-label">カテゴリ<span class="required">*</span>（複数選択可）</label>
+        <div class="cat-cb-group" id="f-category-group"></div>
+        <div class="cat-required-hint" id="cat-required-hint">1つ以上選択してください</div>
       </div>
       <div class="form-group">
         <label class="form-label">教育テーマ<span class="required">*</span></label>
@@ -577,9 +587,9 @@ const ELEMENTS = ['基礎教育','職場教育','作業教育','再教育'];
 const DISTRICTS = ['第一工場','第二工場','第三工場','草加工場','稲敷工場','本社地区'];
 const CAT_CLASS = {
   '安全作業手順':'badge-proc','機械・装置安全':'badge-machine',
-  'KYT（危険予知訓練）':'badge-kyt','消火訓練':'badge-fire','避難訓練':'badge-evac',
+  'KYT（危険予知訓練）':'badge-kyt',
   '有機溶剤・化学品取扱い':'badge-chem','転倒・転落防止':'badge-fall',
-  '熱中症予防':'badge-heat','電気安全':'badge-elec','その他':'badge-other'
+  'その他':'badge-other'
 };
 
 let records = [];
@@ -591,6 +601,13 @@ let formAttachments = [];
 function load() {
   try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
   catch(e) { records = []; }
+  // 旧データ移行: category(文字列) → categories(配列)
+  records.forEach(r => {
+    if (!r.categories) r.categories = r.category ? [r.category] : [];
+  });
+}
+function getRecordCategories(r) {
+  return r.categories || (r.category ? [r.category] : []);
 }
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -636,9 +653,12 @@ function computeTraineeMap() {
       const p = normalizePerson(t);
       if(!map[p.name]) map[p.name] = {name:p.name, empNo:p.empNo||'', trainings:[]};
       else if(!map[p.name].empNo && p.empNo) map[p.name].empNo = p.empNo;
+      const cats = getRecordCategories(r);
       map[p.name].trainings.push({
         id:r.id, date:r.date, theme:r.theme,
-        category:r.category, element:r.element||'',
+        categories: cats,
+        category: cats[0]||'',  // 後方互換用（表示等）
+        element:r.element||'',
         district:r.district||'', trainer:r.trainer||'',
         confirmed:p.checked, confirmedAt:p.checkedAt,
         needsRetraining:r.needsRetraining||false,
@@ -652,8 +672,10 @@ function computeTraineeMap() {
     p.catDates = {};
     p.catNeedsRetraining = {};
     p.trainings.forEach(t=>{
-      if(!p.catDates[t.category]) p.catDates[t.category]=t.date;
-      if(t.needsRetraining&&!t.retrainingDoneAt) p.catNeedsRetraining[t.category]=true;
+      (t.categories||[t.category]).forEach(c=>{
+        if(c && !p.catDates[c]) p.catDates[c]=t.date;
+        if(c && t.needsRetraining&&!t.retrainingDoneAt) p.catNeedsRetraining[c]=true;
+      });
     });
   });
   return map;
@@ -729,7 +751,7 @@ function renderTrainees() {
         <tbody>${p.trainings.map(t=>`
           <tr class="trainee-rec-row" onclick="viewDetail('${t.id}')">
             <td class="trec-date">${fmtDate(t.date)}</td>
-            <td><span class="badge ${CAT_CLASS[t.category]||'badge-other'}">${esc(t.category)}</span></td>
+            <td style="white-space:nowrap">${(t.categories||[t.category]).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')}</td>
             <td class="trec-theme" title="${esc(t.theme)}">${esc(t.theme)}${t.needsRetraining?'<span class="retraining-tag">🔄再教育</span>':''}</td>
             <td class="trec-trainer">${esc(t.trainer)}</td>
             <td class="history-chk ${t.confirmed?'ok':'ng'}">${t.confirmed?'✓ 確認済':'未確認'}</td>
@@ -751,7 +773,7 @@ function renderTrainees() {
         <tbody>${retrainItems.map(t=>`
           <tr class="trainee-rec-row" onclick="viewDetail('${t.id}')">
             <td class="trec-date">${fmtDate(t.date)}</td>
-            <td><span class="badge ${CAT_CLASS[t.category]||'badge-other'}">${esc(t.category)}</span></td>
+            <td style="white-space:nowrap">${(t.categories||[t.category]).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')}</td>
             <td class="trec-theme" title="${esc(t.theme)}">${esc(t.theme)}</td>
             <td style="color:#92400e;font-weight:600;white-space:nowrap">${elapsedLabel(daysSince(t.date))}</td>
             <td>${daysSince(t.date)>365?'<span class="sb-reck">再教育推奨</span>':'<span class="sb-warn">要確認</span>'}</td>
@@ -811,7 +833,8 @@ function renderDashboard() {
   const ym = todayStr().slice(0,7);
   const monthCount = records.filter(r=>r.date.startsWith(ym)).length;
   const totalTrainees = records.reduce((s,r)=>s+r.trainees.length,0);
-  const cats = new Set(records.map(r=>r.category)).size;
+  const catSet = new Set(); records.forEach(r=>getRecordCategories(r).forEach(c=>catSet.add(c)));
+  const cats = catSet.size;
 
   document.getElementById('stat-total').textContent = total;
   document.getElementById('stat-month').textContent = monthCount;
@@ -837,9 +860,9 @@ function renderDashboard() {
       </div>`).join('');
   }
 
-  // カテゴリ統計
+  // カテゴリ統計（複数カテゴリ対応：1レコードが複数カテゴリに加算）
   const catMap = {};
-  records.forEach(r=>{ catMap[r.category]=(catMap[r.category]||0)+1; });
+  records.forEach(r=>{ getRecordCategories(r).forEach(c=>{ catMap[c]=(catMap[c]||0)+1; }); });
   const sorted = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
   const catEl = document.getElementById('cat-stats');
   if(!sorted.length) {
@@ -871,7 +894,7 @@ function getFiltered() {
     (r.description||'').toLowerCase().includes(q)
   );
   if(district) list = list.filter(r=>r.district===district);
-  if(cat) list = list.filter(r=>r.category===cat);
+  if(cat) list = list.filter(r=>getRecordCategories(r).includes(cat));
   if(from) list = list.filter(r=>r.date>=from);
   if(to) list = list.filter(r=>r.date<=to);
   list.sort((a,b)=>{
@@ -905,7 +928,7 @@ function renderList() {
       <td>${esc(r.district||'')}</td>
       <td>${esc(r.dept||'')}</td>
       <td>${esc(r.trainer)}</td>
-      <td><span class="badge ${CAT_CLASS[r.category]||'badge-other'}">${esc(r.category)}</span></td>
+      <td style="white-space:nowrap">${getRecordCategories(r).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')}</td>
       <td style="font-weight:500">${esc(r.theme)}${r.needsRetraining?'<span class="retraining-tag">🔄再教育</span>':''}</td>
       <td>${confirmBadge}</td>
       <td onclick="event.stopPropagation()">
@@ -944,14 +967,26 @@ function clearFilters() {
 // フォーム
 // =====================
 function buildCategorySelects() {
-  const catOpts = '<option value="">選択してください</option>' + CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  document.getElementById('f-category').innerHTML = catOpts;
+  // フォーム内カテゴリ：チェックボックス式バッジ
+  document.getElementById('f-category-group').innerHTML = CATEGORIES.map(c=>`
+    <label class="cat-cb-label" data-cat="${esc(c)}">
+      <input type="checkbox" value="${esc(c)}" onchange="updateCatBadge(this)">
+      ${esc(c)}
+    </label>`).join('');
+  // 一覧フィルター：シングル選択
   document.getElementById('f-cat').innerHTML = '<option value="">すべて</option>' + CATEGORIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
   const elmOpts = '<option value="">選択してください</option>' + ELEMENTS.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join('');
   document.getElementById('f-element').innerHTML = elmOpts;
   const distOpts = '<option value="">選択してください</option>' + DISTRICTS.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
   document.getElementById('f-district').innerHTML = distOpts;
   document.getElementById('f-district-filter').innerHTML = '<option value="">すべて</option>' + DISTRICTS.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+}
+function updateCatBadge(cb) {
+  cb.closest('label').classList.toggle('selected', cb.checked);
+  if(cb.checked) document.getElementById('cat-required-hint').classList.remove('show');
+}
+function getSelectedCategories() {
+  return [...document.querySelectorAll('#f-category-group input:checked')].map(cb=>cb.value);
 }
 
 function openForm(id) {
@@ -960,7 +995,11 @@ function openForm(id) {
   document.getElementById('edit-id').value = '';
   document.getElementById('f-date').value = todayStr();
   document.getElementById('f-element').value = '';
-  document.getElementById('f-category').value = '';
+  // カテゴリチェックボックスを全解除
+  document.querySelectorAll('#f-category-group input').forEach(cb=>{
+    cb.checked=false; cb.closest('label').classList.remove('selected');
+  });
+  document.getElementById('cat-required-hint').classList.remove('show');
   document.getElementById('f-theme').value = '';
   document.getElementById('f-needs-retraining').checked = false;
   document.getElementById('f-district').value = '';
@@ -977,7 +1016,12 @@ function openForm(id) {
     document.getElementById('edit-id').value = r.id;
     document.getElementById('f-date').value = r.date;
     document.getElementById('f-element').value = r.element||'';
-    document.getElementById('f-category').value = r.category;
+    // カテゴリを復元（複数）
+    const savedCats = getRecordCategories(r);
+    document.querySelectorAll('#f-category-group input').forEach(cb=>{
+      const on = savedCats.includes(cb.value);
+      cb.checked = on; cb.closest('label').classList.toggle('selected', on);
+    });
     document.getElementById('f-theme').value = r.theme;
     document.getElementById('f-needs-retraining').checked = r.needsRetraining||false;
     document.getElementById('f-district').value = r.district||'';
@@ -1122,26 +1166,27 @@ function saveTraining() {
   addTraineeFromInput();
   const date = document.getElementById('f-date').value;
   const element = document.getElementById('f-element').value;
-  const category = document.getElementById('f-category').value;
+  const categories = getSelectedCategories();
   const theme = document.getElementById('f-theme').value.trim();
   const needsRetraining = document.getElementById('f-needs-retraining').checked;
   const district = document.getElementById('f-district').value;
   const dept = document.getElementById('f-dept').value.trim();
   const trainer = document.getElementById('f-trainer').value.trim();
-  if(!date||!element||!category||!theme||!district||!trainer) { showToast('実施日・教育要素・カテゴリ・教育テーマ・地区・教育実施者は必須です','error'); return; }
+  if(!categories.length) { document.getElementById('cat-required-hint').classList.add('show'); }
+  if(!date||!element||!categories.length||!theme||!district||!trainer) { showToast('実施日・教育要素・カテゴリ・教育テーマ・地区・教育実施者は必須です','error'); return; }
 
   const now = new Date().toISOString();
   const id = document.getElementById('edit-id').value;
   if(id) {
     const idx = records.findIndex(r=>r.id===id);
     if(idx>=0) {
-      records[idx] = {...records[idx], date, element, category, theme, needsRetraining, district, dept, trainer,
+      records[idx] = {...records[idx], date, element, categories, theme, needsRetraining, district, dept, trainer,
         trainees:[...formTrainees], description:document.getElementById('f-desc').value,
         attachments:[...formAttachments], updatedAt:now};
       showToast('記録を更新しました');
     }
   } else {
-    records.push({id:genId(), date, element, category, theme, needsRetraining, district, dept, trainer,
+    records.push({id:genId(), date, element, categories, theme, needsRetraining, district, dept, trainer,
       trainees:[...formTrainees], description:document.getElementById('f-desc').value,
       attachments:[...formAttachments], createdAt:now, updatedAt:now});
     showToast('記録を登録しました');
@@ -1172,7 +1217,10 @@ function viewDetail(id) {
   document.getElementById('d-date').textContent = fmtDate(r.date);
   document.getElementById('d-trainer').textContent = r.trainer||'（記録なし）';
   document.getElementById('d-element').textContent = r.element||'（記録なし）';
-  document.getElementById('d-category').textContent = r.category||'（記録なし）';
+  const dCats = getRecordCategories(r);
+  document.getElementById('d-category').innerHTML = dCats.length
+    ? dCats.map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')
+    : '（記録なし）';
   document.getElementById('d-district').textContent = r.district||'（記録なし）';
   document.getElementById('d-dept').textContent = r.dept||'（記録なし）';
   const persons = (r.trainees||[]).map(normalizePerson);
@@ -1236,7 +1284,7 @@ function exportCSV() {
     const allNames = persons.map(p=>p.name).join('・');
     const checkedNames = persons.filter(p=>p.checked).map(p=>p.name).join('・');
     return [
-      r.date, r.element||'', r.category, r.theme, r.district||'', r.dept||'', r.trainer,
+      r.date, r.element||'', getRecordCategories(r).join('・'), r.theme, r.district||'', r.dept||'', r.trainer,
       allNames, checkedNames, r.description||''
     ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
   });
@@ -1303,7 +1351,7 @@ function exportTraineeCSV(idx) {
   if(!p) return;
   const header=['実施日','教育要素','カテゴリ','教育テーマ','地区','実施者','受講確認','確認日時'];
   const rows=p.trainings.map(t=>[
-    t.date,t.element||'',t.category,t.theme,t.district||'',t.trainer,
+    t.date,t.element||'',(t.categories||[t.category]).join('・'),t.theme,t.district||'',t.trainer,
     t.confirmed?'確認済':'未確認',t.confirmedAt?t.confirmedAt.slice(0,16).replace('T',' '):''
   ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
   const csv='﻿'+[header.join(','),...rows].join('\r\n');
@@ -1320,7 +1368,7 @@ function printTraineeDetail(idx) {
   const confirmed=p.trainings.filter(t=>t.confirmed).length;
   const rows=p.trainings.map(t=>`<tr>
     <td>${esc(t.date)}</td><td>${esc(t.element||'')}</td>
-    <td>${esc(t.category)}</td>
+    <td>${esc((t.categories||[t.category]).join('・'))}</td>
     <td>${esc(t.theme)}${t.needsRetraining?'&nbsp;<span style="background:#fee2e2;color:#b91c1c;font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px">再教育</span>':''}</td>
     <td>${esc(t.district||'')}</td><td>${esc(t.trainer)}</td>
     <td style="text-align:center;color:${t.confirmed?'#16a34a':'#999'}">${t.confirmed?'✓ 確認済':'未確認'}</td>
@@ -1366,7 +1414,7 @@ function printList() {
     return `<tr>
       <td>${esc(r.date)}</td>
       <td>${esc(r.element||'')}</td>
-      <td>${esc(r.category)}</td>
+      <td>${esc(getRecordCategories(r).join('・'))}</td>
       <td>${esc(r.theme)}${r.needsRetraining?'&nbsp;<span class="rtag">再教育</span>':''}</td>
       <td>${esc(r.district||'')}</td>
       <td>${esc(r.dept||'')}</td>
@@ -1448,7 +1496,7 @@ td{padding:6px 10px;border:1px solid #ddd;font-size:11px}
 <div class="info-grid">
   <div><div class="info-label">実施日</div><div class="info-value">${esc(fmtDate(r.date))}</div></div>
   <div><div class="info-label">教育要素</div><div class="info-value">${esc(r.element||'（記録なし）')}</div></div>
-  <div><div class="info-label">カテゴリ</div><div class="info-value">${esc(r.category||'（記録なし）')}</div></div>
+  <div><div class="info-label">カテゴリ</div><div class="info-value">${esc(getRecordCategories(r).join('・')||'（記録なし）')}</div></div>
   <div><div class="info-label">教育テーマ</div><div class="info-value">${esc(r.theme)}</div></div>
   <div><div class="info-label">教育実施地区</div><div class="info-value">${esc(r.district||'（記録なし）')}</div></div>
   <div><div class="info-label">実施者所属</div><div class="info-value">${esc(r.dept||'（記録なし）')}</div></div>
