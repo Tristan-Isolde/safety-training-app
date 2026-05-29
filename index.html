@@ -73,7 +73,10 @@ input,select,textarea{font-family:inherit}
 .badge-heat{background:#fef3c7;color:#92400e}
 .badge-elec{background:#cffafe;color:#0e7490}
 .badge-noise{background:#ccfbf1;color:#0f766e}
+.badge-law{background:#e0e7ff;color:#3730a3}
 .badge-other{background:#dcfce7;color:#15803d}
+/* 一覧カテゴリセル：最大3段 */
+.cat-badges-cell{display:flex;flex-wrap:wrap;gap:3px;max-height:68px;overflow:hidden;align-content:flex-start;min-width:80px}
 
 /* カテゴリ複数選択（フォーム内） */
 .cat-cb-group{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
@@ -580,14 +583,15 @@ svg{display:inline-block;vertical-align:middle}
 // =====================
 const STORAGE_KEY = 'safety_training_v1';
 const CATEGORIES = [
-  '安全作業手順','機械・装置安全','有機溶剤・化学品取扱い','転倒・転落防止',
-  'KYT（危険予知訓練）','その他'
+  '定義・法令・文化','安全作業手順','機械・装置安全','有機溶剤・化学品取扱い',
+  '転倒・転落防止','KYT','その他'
 ];
 const ELEMENTS = ['基礎教育','職場教育','作業教育','再教育'];
 const DISTRICTS = ['第一工場','第二工場','第三工場','草加工場','稲敷工場','本社地区'];
 const CAT_CLASS = {
+  '定義・法令・文化':'badge-law',
   '安全作業手順':'badge-proc','機械・装置安全':'badge-machine',
-  'KYT（危険予知訓練）':'badge-kyt',
+  'KYT':'badge-kyt',
   '有機溶剤・化学品取扱い':'badge-chem','転倒・転落防止':'badge-fall',
   'その他':'badge-other'
 };
@@ -604,6 +608,9 @@ function load() {
   // 旧データ移行: category(文字列) → categories(配列)
   records.forEach(r => {
     if (!r.categories) r.categories = r.category ? [r.category] : [];
+    // KYT名称変更の移行
+    r.categories = r.categories.map(c => c === 'KYT（危険予知訓練）' ? 'KYT' : c);
+    if (r.category === 'KYT（危険予知訓練）') r.category = 'KYT';
   });
 }
 function getRecordCategories(r) {
@@ -852,7 +859,7 @@ function renderDashboard() {
     el.innerHTML = recent.map(r=>`
       <div class="recent-item" onclick="viewDetail('${r.id}')">
         <div class="recent-item-top">
-          <span><span class="badge ${CAT_CLASS[r.category]||'badge-other'}">${esc(r.category)}</span>
+          <span>${getRecordCategories(r).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')}
           <span class="recent-item-theme" style="margin-left:6px">${esc(r.theme)}</span></span>
           <span class="recent-item-date">${fmtDate(r.date)}</span>
         </div>
@@ -928,7 +935,7 @@ function renderList() {
       <td>${esc(r.district||'')}</td>
       <td>${esc(r.dept||'')}</td>
       <td>${esc(r.trainer)}</td>
-      <td style="white-space:nowrap">${getRecordCategories(r).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join(' ')}</td>
+      <td><div class="cat-badges-cell">${getRecordCategories(r).map(c=>`<span class="badge ${CAT_CLASS[c]||'badge-other'}">${esc(c)}</span>`).join('')}</div></td>
       <td style="font-weight:500">${esc(r.theme)}${r.needsRetraining?'<span class="retraining-tag">🔄再教育</span>':''}</td>
       <td>${confirmBadge}</td>
       <td onclick="event.stopPropagation()">
